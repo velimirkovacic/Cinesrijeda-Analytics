@@ -28,7 +28,6 @@ venv/
 *.log
 
 # Database backups
-*.sql
 *.dump
 *.bak
 
