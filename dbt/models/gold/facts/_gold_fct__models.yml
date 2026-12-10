@@ -1,0 +1,273 @@
+version: 2
+
+models:
+  # ============================================================
+  # FACT PROJECTION
+  # Grain: one row per film / projection
+  # ============================================================
+  - name: fact_projection
+    description: >
+      Fact table containing one row per film projection.
+      Combines projection details with aggregated user ratings,
+      external ratings, and proposer rating statistics.
+
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "average_rating IS NULL OR (average_rating >= 0.5 AND average_rating <= 5.0)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "rating_variance IS NULL OR rating_variance >= 0"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "rating_stddev IS NULL OR rating_stddev >= 0"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "median_rating IS NULL OR (median_rating >= 0.5 AND median_rating <= 5.0)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "rater_count IS NULL OR rater_count >= 0"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "min_rating IS NULL OR (min_rating >= 0.5 AND min_rating <= 5.0)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "max_rating IS NULL OR (max_rating >= 0.5 AND max_rating <= 5.0)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "rating_range IS NULL OR (rating_range >= 0 AND rating_range <= 4.5)"
+
+    columns:
+      - name: film_id
+        description: "Unique identifier of the projected film. Grain-defining key of this table."
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_film')
+                field: film_id
+
+      - name: proposer_id
+        description: "Identifier of the person who proposed the film."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_person')
+                field: person_id
+
+      - name: theme_id
+        description: "Identifier of the theme associated with the projection. Uses the designated missing-theme member when applicable."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_theme')
+                field: theme_id
+
+      - name: projection_date
+        description: "Date on which the film was projected."
+        data_tests:
+          - not_null
+
+      - name: projection_ordinal_number
+        description: "Ordinal number of the film at the time of projection, derived from the film dimension."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: period_id
+        description: "Projection period in YYYYMM format, derived from projection_date."
+        data_tests:
+          - not_null
+
+      - name: average_rating
+        description: "Arithmetic mean of human user ratings for the film. Excludes external ratings."
+
+      - name: rating_variance
+        description: "Population variance of human user ratings for the film."
+
+      - name: rating_stddev
+        description: "Population standard deviation of human user ratings for the film."
+
+      - name: median_rating
+        description: "Median human user rating for the film."
+
+      - name: rater_count
+        description: "Number of distinct human users who rated the film."
+
+      - name: min_rating
+        description: "Lowest human user rating for the film."
+
+      - name: max_rating
+        description: "Highest human user rating for the film."
+
+      - name: rating_range
+        description: "Difference between the maximum and minimum human user ratings."
+
+      - name: proposer_rating_value
+        description: "Human rating given to the film by the person who proposed it."
+
+      - name: external_rating
+        description: "Average rating from external rating providers, such as IMDb and Letterboxd."
+
+      - name: external_rating_deviation
+        description: "Average human rating minus the average external rating. Positive values indicate a higher human average."
+
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze film-country relationship."
+        data_tests:
+          - not_null
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bridge model."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bridge model. NULL for records that have not been modified since insertion."
+
+  # ============================================================
+  # FACT RATINGS
+  # Grain: one row per film and rater
+  # ============================================================
+  - name: fact_rating
+    description: >
+      Fact table containing individual ratings for films.
+      Includes human and external ratings, half-star values,
+      proposer-rating indicators, and deviations from film averages.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - film_id
+              - rater_id
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "rating_value >= 0.5 AND rating_value <= 5.0"
+
+    columns:
+      - name: film_id
+        description: "Identifier of the film being rated."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_film')
+                field: film_id
+
+      - name: rater_id
+        description: "Identifier of the person or external provider who gave the rating. Positive IDs represent people; negative IDs represent external providers."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_person')
+                field: person_id
+
+      - name: rating_value
+        description: "Original rating value on the standardized 0.5–5.0 scale."
+        data_tests:
+          - not_null
+
+      - name: star_rating
+        description: "Rating rounded to the nearest half-star, for star-distribution visualizations."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
+
+      - name: is_external_rating
+        description: "True when the rating originates from an external provider rather than a human user."
+        data_tests:
+          - not_null
+
+      - name: is_proposer_rating
+        description: "True when the rater is also the proposer of the film."
+        data_tests:
+          - not_null
+
+      - name: rater_vs_community_deviation
+        description: "Individual rating minus the average human rating for the film. Measures how far the rater differs from the overall human average."
+
+      - name: rater_vs_external_deviation
+        description: "Individual rating minus the average external rating for the film. Measures the difference between an individual rating and the external-provider average."
+
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze film-country relationship."
+        data_tests:
+          - not_null
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bridge model."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bridge model. NULL for records that have not been modified since insertion."
+
+  # ============================================================
+  # FACT RATING CORRELATION
+  # Grain: one row per ordered pair of raters
+  # ============================================================
+  - name: fact_rating_correlation
+    description: >
+      Fact table containing Pearson correlation coefficients
+      between pairs of internal raters, calculated from their
+      ratings of the same films. Includes only non-external
+      ratings for films with format M or L.
+      Each row represents an ordered pair of raters.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - rater1_id
+              - rater2_id
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "correlation_value IS NULL OR (correlation_value >= -1.0 AND correlation_value <= 1.0)"
+
+    columns:
+      - name: rater1_id
+        description: "Identifier of the first rater in the correlation pair."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_person')
+                field: person_id
+
+      - name: rater2_id
+        description: "Identifier of the second rater in the correlation pair."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_person')
+                field: person_id
+
+      - name: correlation_value
+        description: >
+          Pearson correlation coefficient between the ratings
+          given by rater1 and rater2 to the same films.
+          Values range from -1 (perfect negative correlation)
+          to 1 (perfect positive correlation).
+          NULL when correlation cannot be calculated,
+          for example when there are insufficient paired ratings.
+  
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze film-country relationship."
+        data_tests:
+          - not_null
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bridge model."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bridge model. NULL for records that have not been modified since insertion."

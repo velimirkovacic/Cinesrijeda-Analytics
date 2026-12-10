@@ -1,0 +1,148 @@
+
+version: 2
+
+models:
+  # COUNTRY
+  - name: country
+    description: >
+      Country dimension containing countries associated with films.
+      Includes a default record for missing or unknown countries.
+
+    columns:
+      - name: country_id
+        description: "Unique identifier of the country. -99 represents an unknown country."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: country_name
+        description: "Country name."
+
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze country record. NULL for the default country."
+      
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the country dimension."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the country dimension. NULL for records that have not been modified since insertion."
+
+
+  # FILM
+  - name: film
+    description: >
+      Film dimension containing descriptive attributes of films,
+      including title, director, release year, duration and format.
+      Includes a default record for missing or unknown films.
+
+    columns:
+      - name: film_id
+        description: "Unique identifier of the film. -99 represents an unknown film."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: film_title
+        description: "Croatian title of the film."
+
+      - name: film_original_title
+        description: "Original title of the film."
+
+      - name: film_director
+        description: "Film director."
+
+      - name: film_release_year
+        description: "Year in which the film was released."
+
+      - name: film_length_minutes
+        description: "Film duration in minutes."
+
+      - name: film_format
+        description: >
+          Film duration category: S (short), M (medium), L (long),
+          or -99 for an unclassified film.
+
+      - name: film_title_spoken
+        description: "Indicates whether the film title is spoken."
+
+      - name: film_ordinal_number
+        description: "Ordinal number of the film."
+
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze film record. NULL for the default film."
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the film dimension."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the film dimension. NULL for records that have not been modified since insertion."
+
+
+  # PERSON
+  - name: person
+    description: >
+      Person dimension containing film proposers and external rating providers.
+      -99 represents an unknown person, -2 represents IMDb,
+      and -1 represents Letterboxd.
+
+    columns:
+      - name: person_id
+        description: "Unique identifier of the person or rating provider."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: person_first_name
+        description: "First name of the person or name of the rating provider."
+
+      - name: person_last_name
+        description: "Last name of the person. Empty for rating providers."
+
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze proposer record. NULL for default and rating-provider records."
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the person dimension."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the person dimension. NULL for records that have not been modified since insertion."
+
+
+  # THEME
+  - name: theme
+    description: >
+      Theme dimension containing theme names, descriptions and associated periods.
+      Includes a default record for missing themes.
+
+    columns:
+      - name: theme_id
+        description: "Unique identifier of the theme. -99 represents a missing theme."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: theme_name
+        description: "Name of the theme."
+
+      - name: period_id
+        description: "Year and month identifier in YYYYMM format."
+
+      - name: theme_description
+        description: "Description of the theme."
+
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze theme record. NULL for the default theme."
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the theme dimension."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the theme dimension. NULL for records that have not been modified since insertion."

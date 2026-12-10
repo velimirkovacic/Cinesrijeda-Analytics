@@ -1,0 +1,40 @@
+.env
+dbt/profiles.yml
+*.secret
+dbt/.env
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# dbt generated files
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# IDE
+.vscode/
+**/.vscode/
+
+# Logs
+*.log
+
+# Database backups
+*.sql
+*.dump
+*.bak
+
+# Backup files
+*.backup*
+*.bak
+
+# OS
+.DS_Store

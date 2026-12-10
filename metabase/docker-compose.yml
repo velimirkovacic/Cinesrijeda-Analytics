@@ -1,0 +1,51 @@
+name: cinesrijeda-metabase
+
+services:
+  metabase-db:
+    image: postgres:17
+    container_name: cinesrijeda-metabase-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: metabase_app
+      POSTGRES_USER: metabase_user
+      POSTGRES_PASSWORD: ${MB_DB_PASS}
+    volumes:
+      - metabase_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U metabase_user -d metabase_app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - metabase_internal
+
+  metabase:
+    image: metabase-dark-scrollbars:v0.65.3.4
+    pull_policy: never
+    container_name: cinesrijeda-metabase
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      metabase-db:
+        condition: service_healthy
+    networks:
+      metabase_internal: {}
+      analytics: {}
+      smtp_relay:
+        ipv4_address: 172.25.0.2
+volumes:
+  metabase_pgdata:
+    name: cinesrijeda-metabase-pgdata
+
+networks:
+  metabase_internal:
+    name: cinesrijeda-metabase-net
+  analytics:
+    external: true
+    name: cinesrijeda-analytics-net
+  smtp_relay:
+    external: true
+    name: cinesrijeda-smtp-relay

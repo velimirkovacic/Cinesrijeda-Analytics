@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: projection
+    description: >
+      Fact table containing film propositions.
+      Each row represents one film proposed for a particular theme
+      by a proposer on a specific date.
+
+    columns:
+      - name: film_id
+        description: "Identifier of the proposed film."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: proposer_id
+        description: "Identifier of the person who proposed the film."
+        data_tests:
+          - not_null
+
+      - name: theme_id
+        description: "Identifier of the associated theme."
+        data_tests:
+          - not_null
+
+      - name: projection_date
+        description: "Date on which the film was watched or projected."
+        data_tests:
+          - not_null
+
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze theme record. NULL for the default theme."
+
+      - name: date_created
+        description: "Timestamp when the record was first created."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp of the most recent change to the record."
+
+  - name: rating
+    description: >
+      Fact table containing individual and external film ratings.
+      Each row represents one rating from an individual rater,
+      IMDb, or Letterboxd.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - film_id
+              - rater_id
+
+    columns:
+      - name: film_id
+        description: "Identifier of the rated film."
+        data_tests:
+          - not_null
+
+      - name: rater_id
+        description: >
+          Identifier of the rater. Positive IDs represent individual users,
+          -2 represents IMDb, and -1 represents Letterboxd.
+        data_tests:
+          - not_null
+
+      - name: rating_value
+        description: >
+          Rating value. IMDb ratings are divided by 2 to align
+          with the application's rating scale. Letterboxd ratings
+          retain their original values.
+        data_tests:
+          - not_null
+
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze theme record. NULL for the default theme."
+
+      - name: date_created
+        description: "Timestamp when the record was first created."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp of the most recent change to the record."

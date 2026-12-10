@@ -1,0 +1,48 @@
+
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw data extracted from the Cinesrijeda production database."
+    schema: raw
+
+    config:
+      loaded_at_field: _extracted_at
+      freshness:
+        warn_after:
+          count: 1
+          period: hour
+        error_after:
+          count: 2
+          period: hour
+
+    tables:
+      - name: auth_user
+        description: "Application users. Password column is excluded."
+
+      - name: data_country
+        description: "Countries."
+
+      - name: data_film
+        description: "Films."
+
+      - name: data_filmcountry
+        description: "Relationship between films and countries."
+
+      - name: data_law
+        description: "Laws."
+
+      - name: data_lawsuit
+        description: "Lawsuits."
+
+      - name: data_proposer
+        description: "Proposers."
+
+      - name: data_proposition
+        description: "Propositions."
+
+      - name: data_rating
+        description: "Film ratings."
+
+      - name: data_theme
+        description: "Film themes."

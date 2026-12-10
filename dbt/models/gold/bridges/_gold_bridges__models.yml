@@ -1,0 +1,48 @@
+
+version: 2
+
+models:
+  - name: bridge_film_countries
+    description: >
+      Bridge table connecting films to their associated countries.
+      Each row represents one film-country relationship.
+      Country weight distributes the film's total weight equally
+      across all countries associated with that film.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - film_id
+              - country_id
+
+    columns:
+      - name: film_id
+        description: "Identifier of the film."
+        data_tests:
+          - not_null
+
+      - name: country_id
+        description: "Identifier of a country associated with the film."
+        data_tests:
+          - not_null
+
+      - name: country_weight
+        description: >
+          Equal share of the film's weight assigned to each associated country.
+          The weights for each film should sum to 1.
+        data_tests:
+          - not_null
+          
+      - name: date_extracted
+        description: "Timestamp inherited from the bronze film-country relationship."
+        data_tests:
+          - not_null
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bridge model."
+        data_tests:
+          - not_null
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bridge model. NULL for records that have not been modified since insertion."

@@ -1,0 +1,33 @@
+name: cinesrijeda-analytics
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: cinesrijeda-analytics-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - analytics_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - analytics
+
+volumes:
+  analytics_pgdata:
+    name: cinesrijeda-analytics-pgdata
+
+networks:
+  analytics:
+    name: cinesrijeda-analytics-net

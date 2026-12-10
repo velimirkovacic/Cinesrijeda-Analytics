@@ -1,0 +1,318 @@
+version: 2
+
+models:
+  # USERS
+  - name: bronze_users
+    description: "Bronze copy of application users. Password column is excluded."
+
+    columns:
+      - name: id
+        description: "Original user ID."
+        data_tests: [not_null, unique]
+
+      - name: last_login
+        description: "Date and time of the user's last login."
+
+      - name: is_superuser
+        description: "Indicates whether the user has superuser privileges."
+
+      - name: username
+        description: "User's username."
+
+      - name: first_name
+        description: "User's first name."
+
+      - name: last_name
+        description: "User's last name."
+
+      - name: email
+        description: "User's email address."
+
+      - name: is_staff
+        description: "Indicates whether the user has staff privileges."
+
+      - name: is_active
+        description: "Indicates whether the user account is active."
+
+      - name: date_joined
+        description: "Date and time when the user account was created."
+
+      - name: date_extracted
+        description: "Timestamp when the record was extracted."
+        data_tests: [not_null]
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bronze model."
+        data_tests: [not_null]
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bronze model. NULL for records that have not been modified since insertion."
+
+
+  # COUNTRIES
+  - name: bronze_countries
+    description: "Bronze copy of countries."
+
+    columns:
+      - name: id
+        description: "Original country ID."
+        data_tests: [not_null, unique]
+
+      - name: name
+        description: "Country name."
+
+      - name: date_extracted
+        description: "Timestamp when the record was extracted."
+        data_tests: [not_null]
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bronze model."
+        data_tests: [not_null]
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bronze model. NULL for records that have not been modified since insertion."
+
+
+  # FILMS
+  - name: bronze_films
+    description: "Bronze copy of films."
+
+    columns:
+      - name: id
+        description: "Original film ID."
+        data_tests: [not_null, unique]
+
+      - name: ordinal_number
+        description: "Film ordinal number."
+
+      - name: name_croatian
+        description: "Film title in Croatian."
+
+      - name: name_original
+        description: "Original film title."
+
+      - name: director
+        description: "Film director."
+
+      - name: short_film
+        description: "Indicates whether the film is a short film."
+
+      - name: title_spoken
+        description: "Indicates whether the film title is spoken."
+
+      - name: release_year
+        description: "Film release year."
+
+      - name: length_minutes
+        description: "Film duration in minutes."
+
+      - name: rating_imdb
+        description: "IMDb rating."
+
+      - name: rating_letterboxd
+        description: "Letterboxd rating."
+
+      - name: poster
+        description: "Film poster reference or URL."
+
+      - name: date_extracted
+        description: "Timestamp when the record was extracted."
+        data_tests: [not_null]
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bronze model."
+        data_tests: [not_null]
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bronze model. NULL for records that have not been modified since insertion."
+
+
+  # FILM COUNTRIES
+  - name: bronze_filmcountries
+    description: "Bronze copy of relationships between films and countries."
+
+    columns:
+      - name: id
+        description: "Original film-country relationship ID."
+        data_tests: [not_null, unique]
+
+      - name: country_id
+        description: "Reference to a country."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_countries')
+                field: id
+
+      - name: film_id
+        description: "Reference to a film."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_films')
+                field: id
+
+      - name: date_extracted
+        description: "Timestamp when the record was extracted."
+        data_tests: [not_null]
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bronze model."
+        data_tests: [not_null]
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bronze model. NULL for records that have not been modified since insertion."
+
+
+  # PROPOSERS
+  - name: bronze_proposers
+    description: "Bronze copy of film proposers."
+
+    columns:
+      - name: id
+        description: "Original proposer ID."
+        data_tests: [not_null, unique]
+
+      - name: first_name
+        description: "Proposer's first name."
+
+      - name: last_name
+        description: "Proposer's last name."
+
+      - name: user_id
+        description: "Reference to the application user."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_users')
+                field: id
+
+      - name: can_vote
+        description: "Indicates whether the proposer can vote."
+
+      - name: date_extracted
+        description: "Timestamp when the record was extracted."
+        data_tests: [not_null]
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bronze model."
+        data_tests: [not_null]
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bronze model. NULL for records that have not been modified since insertion."
+
+
+  # PROPOSITIONS
+  - name: bronze_propositions
+    description: "Bronze copy of film propositions."
+
+    columns:
+      - name: id
+        description: "Original proposition ID."
+        data_tests: [not_null, unique]
+
+      - name: date_watched
+        description: "Date when the film was watched."
+
+      - name: film_id
+        description: "Reference to a film."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_films')
+                field: id
+
+      - name: proposer_id
+        description: "Reference to the proposer."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_proposers')
+                field: id
+
+      - name: theme_id
+        description: "Reference to the theme."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_themes')
+                field: id
+
+      - name: date_extracted
+        description: "Timestamp when the record was extracted."
+        data_tests: [not_null]
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bronze model."
+        data_tests: [not_null]
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bronze model. NULL for records that have not been modified since insertion."
+
+
+  # RATINGS
+  - name: bronze_ratings
+    description: "Bronze copy of film ratings."
+
+    columns:
+      - name: id
+        description: "Original rating ID."
+        data_tests: [not_null, unique]
+
+      - name: rating
+        description: "Rating value."
+
+      - name: film_id
+        description: "Reference to the rated film."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_films')
+                field: id
+
+      - name: rater_id
+        description: "ID of the user who submitted the rating."
+
+      - name: date_extracted
+        description: "Timestamp when the record was extracted."
+        data_tests: [not_null]
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bronze model."
+        data_tests: [not_null]
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bronze model. NULL for records that have not been modified since insertion."
+
+
+  # THEMES
+  - name: bronze_themes
+    description: "Bronze copy of themes."
+
+    columns:
+      - name: id
+        description: "Original theme ID."
+        data_tests: [not_null, unique]
+
+      - name: name
+        description: "Theme name."
+
+      - name: year
+        description: "Theme year."
+
+      - name: month
+        description: "Theme month."
+
+      - name: description
+        description: "Theme description."
+
+      - name: date_extracted
+        description: "Timestamp when the record was extracted."
+        data_tests: [not_null]
+
+      - name: date_created
+        description: "Timestamp when the record was first inserted into the bronze model."
+        data_tests: [not_null]
+
+      - name: date_modified
+        description: "Timestamp when the record was last modified in the bronze model. NULL for records that have not been modified since insertion."
