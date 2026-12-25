@@ -6,7 +6,7 @@ It extracts selected tables from a source PostgreSQL database into a separate an
 
 ## Project overview
 
-The repository contains the data pipeline and reporting queries. It does not contain a standalone web frontend or an HTTP API. Metabase is the reporting interface configured by the Compose file in `metabase/`.
+The upstream source is the [Cinesrijeda WebApp](https://cinesrijeda.velimir-kovacic.from.hr), a Django and React application for managing films, ratings, proposals, and themes. This repository reads its PostgreSQL data and builds the analytics pipeline separately. Metabase is the reporting interface configured by the Compose file in `metabase/`.
 
 At a high level:
 
@@ -81,7 +81,9 @@ The extractor writes the raw source tables to the `raw` schema. dbt reads those 
 
 ## Screenshots
 
-> Screenshot placeholder: add Metabase dashboard screenshots here when they are available.
+The dashboard below shows examples of the Metabase reports backed by the Gold models.
+
+![Cinesrijeda Analytics Metabase dashboard](docs/images/metabase-dashboard.png)
 
 ## Installation and configuration
 
@@ -147,7 +149,13 @@ Use a source account with read-only permissions. Do not commit this file or put 
 
 ### Configure dbt
 
-Install dbt Core and the PostgreSQL adapter in the active Python environment. Then create a dbt profile in `~/.dbt/profiles.yml` (or set `DBT_PROFILES_DIR` to the directory containing it).
+Install dbt Core and the PostgreSQL adapter in the active Python environment:
+
+```bash
+python -m pip install dbt-core dbt-postgres
+```
+
+Then create a dbt profile in `~/.dbt/profiles.yml` (or set `DBT_PROFILES_DIR` to the directory containing it).
 
 The project expects a profile named `cinesrijeda_analytics`. This example uses the target database variables from `extractor/.env`:
 
@@ -235,10 +243,6 @@ The service binds to localhost port 3000.
 | `metabase/.env` | `MB_DB_PASS` plus deployment-specific Metabase settings | Configure the Metabase application database and container. |
 
 Keep all real credentials out of version control. The checked-in repository does not include example environment files.
-
-## API
-
-There is no HTTP or REST API in this repository. The data interface is PostgreSQL: dbt reads the `raw` source tables and materializes reporting models, and Metabase connects to the analytics database to query them.
 
 ## Testing
 
