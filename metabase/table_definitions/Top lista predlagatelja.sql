@@ -1,7 +1,13 @@
 WITH source AS (
     SELECT
         person_first_name || ' ' || person_last_name AS predlagatelj,
-        AVG(average_rating) AS cinescore
+        AVG(
+            CASE
+                WHEN {{excludeMLD}} = 'da'
+                    THEN average_rating_excluding_medo
+                ELSE average_rating
+            END
+        ) AS cinescore
     FROM gold.fact_projection proj
     JOIN gold.dim_person per
         ON per.person_id = proj.proposer_id
@@ -14,13 +20,17 @@ WITH source AS (
         person_id,
         person_first_name,
         person_last_name
+),
+ranked AS (
+    SELECT
+        RANK() OVER (ORDER BY cinescore DESC) AS cinerang,
+        predlagatelj,
+        cinescore
+    FROM source
 )
-
 SELECT
-    RANK() OVER (
-        ORDER BY cinescore DESC
-    ) AS cinerang,
-    *
-FROM source
-ORDER BY
-    cinescore DESC;
+    cinerang,
+    predlagatelj,
+    cinescore
+FROM ranked
+ORDER BY cinescore DESC, predlagatelj;

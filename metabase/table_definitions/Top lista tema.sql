@@ -1,7 +1,11 @@
 WITH source AS (
     SELECT
         theme_name AS tema,
-        AVG(average_rating) AS cinescore
+		CASE
+            WHEN {{excludeMLD}} = 'da'
+                THEN AVG(average_rating_excluding_medo)
+            ELSE AVG(average_rating)
+        END AS cinescore
     FROM gold.fact_projection proj
     JOIN gold.dim_theme theme
         ON proj.theme_id = theme.theme_id

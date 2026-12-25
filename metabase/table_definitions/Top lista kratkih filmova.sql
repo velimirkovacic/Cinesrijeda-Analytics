@@ -1,10 +1,11 @@
 WITH source AS (
     SELECT
-        RANK() OVER (
-            ORDER BY average_rating DESC
-        ) AS cinerang,
         film_title AS film,
-        average_rating AS cinescore,
+        CASE
+            WHEN {{excludeMLD}} = 'da'
+                THEN average_rating_excluding_medo
+            ELSE average_rating
+        END AS cinescore,
         p.person_first_name || ' ' || p.person_last_name AS proposer
     FROM gold.fact_projection proj
     JOIN gold.dim_film film
@@ -14,15 +15,19 @@ WITH source AS (
     WHERE film_format IN ('S')
         AND average_rating IS NOT NULL
         [[AND TO_CHAR(projection_date, 'YYYY')::int = {{year}}]]
-    ORDER BY
-        average_rating DESC,
-        film_title
+),
+ranked AS (
+    SELECT
+        RANK() OVER (ORDER BY cinescore DESC) AS cinerang,
+        film,
+        cinescore,
+		proposer
+    FROM source
 )
-
 SELECT
     cinerang,
     film,
     cinescore
-FROM source
-WHERE 1 = 1
-    [[AND proposer = {{person}}]];
+FROM ranked
+[[WHERE proposer = {{person}}]]
+ORDER BY cinescore DESC, film;
